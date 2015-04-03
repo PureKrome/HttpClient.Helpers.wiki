@@ -5,7 +5,7 @@
 **Why:** unit testing a service that makes a request to one endpoint.
 
 **How:** Create a fake response for the single endpoint.  
-*NOTE: we use the HttpClientFactory so we can easily unit test this service*
+*NOTE: we using constructor injection with the HttpClientFactory*
 
 ```C#
 
