@@ -14,7 +14,7 @@ If you still need help, jump into [JabbR](http://jabbr.net) and ask for help. (I
 
 ### Common 'Sad Panda' usages
 - [[Faking a failed HTTP response status|Faking an Http response status]]
-- [[Faking a network exception|Faking an Exception]]
+- [[Faking a network exception|Faking a Network Exception]]
 
 ### Other interesting stuff
 - [[Adding credentials|Adding credentials]]
