@@ -6,13 +6,20 @@
 
 **How:** Create a fake response but don't define the request endpoint *or* use an `asterix` for the request endpoint.
 
-NOTE: I'm leveraging the `HttpClientFactory` which is part of this library.
+*NOTE: Once again, using constructor injection in this sample, but the Factory + Key is perfectly suitable.*
 
 
 ```C#
 
 public class MyService : IMyService
 {
+    private readonly FakeHttpMessageHandler _messageHandler;
+
+    public MyService(FakeHttpMessageHandler messageHandler = null)
+    {
+        _messageHandler = messageHandler;
+    }
+
     public async Task<Foo> GetSomeDataAsync()
     {
         var foo = await GetSomeFooDataAsync();
@@ -25,7 +32,9 @@ public class MyService : IMyService
     {
         HttpResponseMessage message;
         string content;
-        using (var httpClient = HttpClientFactory.GetHttpClient())
+        using (var httpClient = _messageHandler == null
+                  ? HttpClientFactory.GetHttpClient("someKey)
+                  : HttpClientFactory.GetHttpClient(_messageHandler))
         {
             message = await httpClient.GetAsync("http://www.something.com/some/website");
             content = await message.Content.ReadAsStringAsync();
@@ -44,7 +53,9 @@ public class MyService : IMyService
     {
         HttpResponseMessage message;
         string content;
-        using (var httpClient = HttpClientFactory.GetHttpClient())
+        using (var httpClient = _messageHandler == null
+                  ? HttpClientFactory.GetHttpClient("someKey)
+                  : HttpClientFactory.GetHttpClient(_messageHandler))
         {
             // NOTE: notice how this request endpoint is different to the one, above?
             message = await httpClient.GetAsync("http://www.something.com/another/site");
@@ -90,7 +101,9 @@ public async Task GivenSomeValidHttpRequests_GetSomeDataAsync_ReturnsAFoo()
     };
 
     // 3. Wire up the Factory to return these fake responses if those urls are attempted.
-    HttpClientFactory.MessageHandler = new FakeHttpMessageHandler(messageResponses);
+    var messageHandler = new FakeHttpMessageHandler(messageResponses);
+
+    var myService = new MyService(messageHandler);
 
     // Act.
     // NOTE: network traffic will not leave your computer because you've faked the response, above.
@@ -113,6 +126,6 @@ This is basically saying: *I don't care where I'm going, just return this respon
     var messageResponse = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData);  
 
     // 2. Fake handler that says: for any Url, return this (fake) response.  
-    HttpClientFactory.MessageHandler = new FakeHttpMessageHandler(messageResponse);
+    var messageHandler = new FakeHttpMessageHandler(messageResponse);
     
 ```
