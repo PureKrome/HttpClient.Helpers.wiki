@@ -1,22 +1,29 @@
 ## Faking an exception
 
-**What:** Throwing an exception when the HttpClient attempts to retrieve some data.
+**What:** Throwing a network exception when the HttpClient attempts to retrieve some data.
 
 **Why:** Sometimes a severe network error might occur and an exception could be thrown. This is how you can test for that scenario.
 
 **How:** Create a fake message handler that will throw an exception.
 
-NOTE: I'm leveraging the `HttpClientFactory` which is part of this library.
-
 ```C#
 
 public class MyService : IMyService
 {
+    private readonly FakeHttpMessageHandler _messageHandler;
+
+    public MyService(FakeHttpMessageHandler messageHandler = null)
+    {
+        _messageHandler = messageHandler;
+    }
+
     public async Task<Foo> GetSomeDataAsync()
     {
         HttpResponseMessage message;
         string content;
-        using (var httpClient = HttpClientFactory.GetHttpClient())
+        using (var httpClient = _messageHandler == null
+                 ? HttpClientFactory.GetHttpClient("someKey")
+                 : HttpClientFactory.GetHttpClient(_messageHandler))
         {
             message = await httpClient.GetAsync("http://www.something.com/some/website");
             content = await message.Content.ReadAsStringAsync();
@@ -28,7 +35,7 @@ public class MyService : IMyService
         }
         
         // Assumption: content is in a json format.
-        var foo = JsonConvert.Deserialize<Foo>(content);
+        var foo = JsonConvert.DeserializeObject<Foo>(content);
         
         return foo;
     }
@@ -42,8 +49,10 @@ public async Task GivenAValidHttpRequest_GetSomeDataAsync_ReturnsAFoo()
     // Arrange.
     const string errorMessage = "Oh man - something bad happened.";
     var exception = new HttpRequestException(errorMessage);
-    HttpClientFactory.MessageHandler = new FakeHttpMessageHandler(exception);
+    var messageHandler = new FakeHttpMessageHandler(exception);
     
+    var myService = new MyService(messageHandler);
+
     // Act.
     // NOTE: network traffic will not leave your computer because you've faked the response, above.
     var exception = Should.Throw<HttpRequestException>(async () => await myService.GetSomeDataAsync());
