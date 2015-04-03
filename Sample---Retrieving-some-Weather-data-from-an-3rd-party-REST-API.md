@@ -19,6 +19,7 @@ namespace HttpClient.Helpers.SampleConsoleApplication
     {
         private const string MebourneWeatherApiEndpoint =
             "http://api.openweathermap.org/data/2.5/weather?q=Melbourne,AU";
+        private const string DefaultKey = "pewpew";
 
         private static void Main(string[] args)
         {
@@ -42,6 +43,7 @@ namespace HttpClient.Helpers.SampleConsoleApplication
 
             Console.WriteLine("End of sample console application. Thank you for trying this out :)");
             Console.WriteLine("");
+
         }
 
         private static async Task<string> GetCurrentWeather()
@@ -49,7 +51,7 @@ namespace HttpClient.Helpers.SampleConsoleApplication
             var requestUri = new Uri(MebourneWeatherApiEndpoint);
 
             string content;
-            using (var httpClient = HttpClientFactory.GetHttpClient())
+            using (var httpClient = HttpClientFactory.GetHttpClient(DefaultKey))
             {
                 content = await httpClient.GetStringAsync(requestUri);
             }
@@ -61,8 +63,9 @@ namespace HttpClient.Helpers.SampleConsoleApplication
         {
             // Set up the fake response for the Weather API Endpoint.
             var messageResponse = FakeHttpMessageHandler.GetStringHttpResponseMessage("I am some fake weather result");
-            HttpClientFactory.MessageHandler = new FakeHttpMessageHandler(MebourneWeatherApiEndpoint, messageResponse);
-
+            var messageHandler = new FakeHttpMessageHandler(MebourneWeatherApiEndpoint, messageResponse);
+            HttpClientFactory.AddMessageHandler(messageHandler, DefaultKey);
+ 
             // Now attempt to get the result. Only this time, the fake data will be returned and no network
             // traffic will leave your computer.
             return await GetCurrentWeather();
