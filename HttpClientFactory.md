@@ -1,8 +1,8 @@
 ## The HttpClientFactory
 
-**What:** using a Factory to get an instance of an `HttpClient` but setup with all the magical tweaks to make it unit testable. Also, when constructor injenction is not available.
+**What:** using a Factory to get an instance of an `HttpClient` but setup with all the magical tweaks to make it unit testable. Also, when constructor injection is not available.
 
-**Why:** Simplify your code and make it more readable and therefore manable. Enables unit testing of your service.   
+**Why:** Simplify your code and make it more readable and therefore manageable. Enables unit testing of your service.   
 
 **How:** Here's a simplistic example of downloading some data and the converting the json content to a `Foo` instance.  
 NOTE: error handling, etc has been omitted for brevity.
