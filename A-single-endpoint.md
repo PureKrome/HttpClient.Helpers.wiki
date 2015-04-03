@@ -11,11 +11,20 @@
 
 public class MyService : IMyService
 {
+    private readonly FakeHttpMessageHandler _messageHandler;
+
+    public MyService(FakeHttpMessageHandler messageHandler = null)
+    {
+        _messageHandler = messageHandler;
+    }
+
     public async Task<Foo> GetSomeDataAsync()
     {
         HttpResponseMessage message;
         string content;
-        using (var httpClient = HttpClientFactory.GetHttpClient())
+        using (var httpClient = _messageHandler == null
+           ? HttpClientFactory.GetHttpClient("SomeKey")
+           : HttpClientFactory.GetHttpClient(_messageHander))
         {
             message = await httpClient.GetAsync("http://www.something.com/some/website");
             content = await message.Content.ReadAsStringAsync();
@@ -27,7 +36,7 @@ public class MyService : IMyService
         }
         
         // Assumption: content is in a json format.
-        var foo = JsonConvert.Deserialize<Foo>(content);
+        var foo = JsonConvert.DeserializeObject<Foo>(content);
         
         return foo;
     }
@@ -41,14 +50,15 @@ public async Task GivenAValidHttpRequest_GetSomeDataAsync_ReturnsAFoo()
     // Arrange.
     const string requestUrl = "http://www.something.com/some/website";  
     const string responseData = "I am not some Html.";
-    var myService = new MyService();
-
+    
     // 1. Fake response.  
     var messageResponse = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData);  
 
     // 2. Fake handler that says: for this Url, return this (fake) response.  
-    HttpClientFactory.MessageHandler = new FakeHttpMessageHandler(requestUrl, messageResponse);
+    var messageHandler = new FakeHttpMessageHandler(requestUrl, messageResponse);
     
+    var myService = new MyService(messageHandler);
+
     // Act.
     // NOTE: network traffic will not leave your computer because you've faked the response, above.
     var result = myService.GetSomeDataAsync();
