@@ -1,5 +1,6 @@
 ## Getting Started
-1. **The HttpClientFactory** - where all the magic happens
+1. Your two options: Constructor Injenction or a Factory & Key
+  - [[Constructor Injection]]
   - [[HttpClientFactory]]
 1. **Common 'Happy Path' usages**
   - [[A single endpoint]]
