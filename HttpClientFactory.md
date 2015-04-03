@@ -1,6 +1,6 @@
 ## The HttpClientFactory
 
-**What:** this is the main way to get an instance of an `HttpClient` but setup with all the magical tweaks to make it unit testable. 
+**What:** using a Factory to get an instance of an `HttpClient` but setup with all the magical tweaks to make it unit testable. Also, when constructor injenction is not available.
 
 **Why:** Simplify your code and make it more readable and therefore manable. Enables unit testing of your service.   
 
@@ -11,27 +11,28 @@ NOTE: error handling, etc has been omitted for brevity.
 
 public class MyService : IMyService
 {
+    public const string SomeKey = "pewpew";
+ 
     public async Task<Foo> GetFooAsync()
     {
         var requestUrl = "http://www.someWebsite.com/some/api?a=1&b=2";
-    
+        
         string content;
-        using (var httpClient = HttpClientFactory.GetHttpClient())
+        using (var httpClient = HttpClientFactory.GetHttpClient(SomeKey))
         {
             // Grab all the client
             content = await httpClient.GetContentAsync();
         }
     
         // Convert json content into a Foo.
-        var foo = JsonConvert.Deserialize<Foo>(content);
+        var foo = JsonConvert.DeserializeObject<Foo>(content);
     
         return foo;
     }
 }
 ```
 
-So why is this the recommened way to utilize this library?  
-Well, when you trying to unit test that service, this is all you need to do..
+.. and this is how a unit test now looks :)
 
 ```C#
 
@@ -46,10 +47,10 @@ public async Task GivenAValidRequestUrl_GetFooAsync_ReturnsAFoo()
     var messageResponse = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData);  
 
     // 2. Fake handler that says: for this Url, return this (fake) response.  
-    // NOTE: Notice how we've set our custom fake message handler to the -factory-
-    //       this means, when ever someone retrieves an HttpClient instance from the
-    //       factory, it will be initialized with this message handler.
-    HttpClientFactory.MessageHandler = new FakeHttpMessageHandler(requestUrl, messageResponse);
+    var messageHandler = new FakeHttpMessageHandler(requestUrl, messageResponse);
+    
+    // 3. Add this message handler to the factory, for the specific key.
+    HttpClientFactory.AddMessageHandler(messageHandler, MyService.SomeKey);
 
     // Act.
     var foo = await service.GetFooAsync();
