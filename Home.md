@@ -3,7 +3,7 @@
 Here are a few code examples which hopefully cover most scenarios.  
 If you still need help, jump into [JabbR](http://jabbr.net) and ask for help. (I'm usually in there).
 
-### Your Two Options: Constructor Injection or a Factory & Key
+### Your Two Options
 - [[Constructor Injection|Constructor Injection]]
 - [[HttpClientFactory|HttpClientFactory]]
 
