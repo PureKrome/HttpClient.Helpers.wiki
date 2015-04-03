@@ -5,12 +5,19 @@
 **Why:** unit testing a service that makes multiple requests to multiple endpoints.
 
 **How:** Create a fake response for *each* endpoint the method calls.  
-*NOTE: we use the HttpClientFactory so we can easily unit test this service*
+*NOTE: once an `HttpMessageHandler` is executed/used, it gets disposed. Therefore, we setup the message handler to _not_ dispose of, after being used*
 
 ```C#
 
 public class MyService : IMyService
 {
+    private readonly FakeHttpMessageHandler _messageHandler;
+
+    public MyService(FakeHttpMessageHandler messageHandler = null)
+    {
+        _messageHandler = messageHandler;
+    }
+
     public async Task<Foo> GetSomeDataAsync()
     {
         var foo = await GetSomeFooDataAsync();
@@ -23,7 +30,9 @@ public class MyService : IMyService
     {
         HttpResponseMessage message;
         string content;
-        using (var httpClient = HttpClientFactory.GetHttpClient())
+        using (var httpClient = _messageHandler == null
+            ? HttpClientFactory.GetHttpClient("someKey", false)
+            : HttpClientFactory.GetHttpClient(_messageHandler, false)) // <-- Note the `false` property == do NOT dispose.
         {
             message = await httpClient.GetAsync("http://www.something.com/some/website");
             content = await message.Content.ReadAsStringAsync();
@@ -35,14 +44,16 @@ public class MyService : IMyService
         }
         
         // Assumption: content is in a json format.
-        return JsonConvert.Deserialize<Foo>(content);
+        return JsonConvert.DeserializeObject<Foo>(content);
     }
     
     private async Task<Baa> GetSomeBaaDataAsync()
     {
         HttpResponseMessage message;
         string content;
-        using (var httpClient = HttpClientFactory.GetHttpClient())
+       using (var httpClient = _messageHandler == null
+            ? HttpClientFactory.GetHttpClient("someKey", false)
+            : HttpClientFactory.GetHttpClient(_messageHandler, false)) // <-- Note the `false` property == do NOT dispose.
         {
             // NOTE: notice how this request endpoint is different to the one, above?
             message = await httpClient.GetAsync("http://www.something.com/another/site");
@@ -55,7 +66,7 @@ public class MyService : IMyService
         }
         
         // Assumption: content is in a json format.
-        return JsonConvert.Deserialize<Baa>(content);
+        return JsonConvert.DeserializeObject<Baa>(content);
     }
 }
 
@@ -85,7 +96,9 @@ public async Task GivenSomeValidHttpRequests_GetSomeDataAsync_ReturnsAFoo()
     };
 
     // 3. Wire up the Factory to return these fake responses if those urls are attempted.
-    HttpClientFactory.MessageHandler = new FakeHttpMessageHandler(messageResponses);
+    var messageHandler = new FakeHttpMessageHandler(messageResponses);
+
+    var myService = new MyService(messageHandler);
 
     // Act.
     // NOTE: network traffic will not leave your computer because you've faked the response, above.
