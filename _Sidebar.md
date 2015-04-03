@@ -1,5 +1,5 @@
 ## Getting Started
-1. **Your Two Options: Constructor Injection or a Factory & Key**
+1. **Your Two Options**
   - [[Constructor Injection]]
   - [[HttpClientFactory]]
 1. **Common 'Happy Path' usages**
