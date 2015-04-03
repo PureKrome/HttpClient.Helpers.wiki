@@ -3,7 +3,8 @@
 Here are a few code examples which hopefully cover most scenarios.  
 If you still need help, jump into [JabbR](http://jabbr.net) and ask for help. (I'm usually in there).
 
-### The HttpClientFactory - where all the magic happens
+### Your Two Options: Constructor Injection or a Factory & Key
+- [[Constructor Injection|Constructor Injection]]
 - [[HttpClientFactory|HttpClientFactory]]
 
 ### Common 'Happy Path' usages
