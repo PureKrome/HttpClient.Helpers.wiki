@@ -2,7 +2,7 @@
 
 **What:** inject an instance of a `FakeHttpMessageHandler` into the service/method which the Factory uses to return a special mocked `HttpClient` instance. Also, a Factory + Key method is available when you cannot use constructor injection.
 
-**Why:** Simplify your code and make it more readable and therefore manable. Enables unit testing of your service.   
+**Why:** Simplify your code and make it more readable and therefore manageable. Enables unit testing of your service.   
 
 **How:** Here's a simplistic example of downloading some data and the converting the json content to a `Foo` instance.  
 NOTE: error handling, etc has been omitted for brevity.
