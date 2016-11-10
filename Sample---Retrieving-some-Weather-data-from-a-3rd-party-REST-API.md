@@ -20,7 +20,6 @@ namespace HttpClient.Helpers.SampleConsoleApplication
     {
         private const string MebourneWeatherApiEndpoint =
             "http://api.openweathermap.org/data/2.5/weather?q=Melbourne,AU&APPID=e73e7e23d05a82823d68fbe5069766aa";
-        private const string DefaultKey = "pewpew";
 
         private static void Main(string[] args)
         {
