@@ -10,6 +10,7 @@ Here is the full code. It's also [available as a gist](https://gist.github.com/P
 ```C#
 
 using System;
+using System.Net.Http;
 using System.Threading.Tasks;
 using WorldDomination.Net.Http;
 
@@ -18,7 +19,7 @@ namespace HttpClient.Helpers.SampleConsoleApplication
     public class Program
     {
         private const string MebourneWeatherApiEndpoint =
-            "http://api.openweathermap.org/data/2.5/weather?q=Melbourne,AU";
+            "http://api.openweathermap.org/data/2.5/weather?q=Melbourne,AU&APPID=e73e7e23d05a82823d68fbe5069766aa";
         private const string DefaultKey = "pewpew";
 
         private static void Main(string[] args)
@@ -31,14 +32,14 @@ namespace HttpClient.Helpers.SampleConsoleApplication
             var json = GetCurrentWeather().Result;
             Console.WriteLine("Retrieved some result form the weather service ...");
             Console.WriteLine("");
-            Console.WriteLine("{0}", json);
+            Console.WriteLine(json);
             Console.WriteLine("");
 
             Console.WriteLine("About to retrieve some fake weather result ...");
             var fakeResult = GetFakeWeather().Result;
             Console.WriteLine("Retrieved some fake result ...");
             Console.WriteLine("");
-            Console.WriteLine("{0}", fakeResult);
+            Console.WriteLine(fakeResult);
             Console.WriteLine("");
 
             Console.WriteLine("End of sample console application. Thank you for trying this out :)");
@@ -46,12 +47,14 @@ namespace HttpClient.Helpers.SampleConsoleApplication
 
         }
 
-        private static async Task<string> GetCurrentWeather()
+        private static async Task<string> GetCurrentWeather(HttpMessageHandler fakeHttpMessageHandler = null)
         {
             var requestUri = new Uri(MebourneWeatherApiEndpoint);
 
             string content;
-            using (var httpClient = HttpClientFactory.GetHttpClient(DefaultKey))
+            using (var httpClient = fakeHttpMessageHandler == null
+                ? new System.Net.Http.HttpClient()
+                : new System.Net.Http.HttpClient(fakeHttpMessageHandler))
             {
                 content = await httpClient.GetStringAsync(requestUri);
             }
@@ -59,18 +62,16 @@ namespace HttpClient.Helpers.SampleConsoleApplication
             return content;
         }
 
-        private static async Task<string> GetFakeWeather()
+        private static Task<string> GetFakeWeather()
         {
             // Set up the fake response for the Weather API Endpoint.
             var messageResponse = FakeHttpMessageHandler.GetStringHttpResponseMessage("I am some fake weather result");
             var messageHandler = new FakeHttpMessageHandler(MebourneWeatherApiEndpoint, messageResponse);
-            HttpClientFactory.AddMessageHandler(messageHandler, DefaultKey);
- 
+
             // Now attempt to get the result. Only this time, the fake data will be returned and no network
             // traffic will leave your computer.
-            return await GetCurrentWeather();
+            return GetCurrentWeather(messageHandler);
         }
     }
 }
-
 ```
