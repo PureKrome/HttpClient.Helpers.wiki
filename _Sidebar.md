@@ -1,7 +1,6 @@
 ## Getting Started
-1. **Your Two Options**
+1. Use Constructor Dependency Injection
   - [[Constructor Injection]]
-  - [[HttpClientFactory]]
 1. **Common 'Happy Path' usages**
   - [[A single endpoint]]
   - [[Multiple endpoints]]
