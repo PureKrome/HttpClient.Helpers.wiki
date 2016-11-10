@@ -4,9 +4,8 @@
 
 **Why:** you're don't care about the endpoint OR it might be different each time. Or you're being slack :)
 
-**How:** Create a fake response but don't define the request endpoint *or* use an `asterix` for the request endpoint.
+**How:** Create a fake response but don't define the request endpoint.
 
-*NOTE: Once again, using constructor injection in this sample, but the Factory + Key is perfectly suitable.*
 
 
 ```C#
@@ -22,7 +21,11 @@ public class MyService : IMyService
 
     public async Task<Foo> GetSomeDataAsync()
     {
+        // This method will match an exact setup (when you check the unit tests setup below).
         var foo = await GetSomeFooDataAsync();
+
+        // This method will match the 2nd setup because _no_ request url was set .. so that's basically
+        // matching because that setup is a *wildcard* setup (i.e. ignore the request url when checking).
         foo.Baa = await GetSomeBaaDataAsync();
         
         return foo;
@@ -33,8 +36,8 @@ public class MyService : IMyService
         HttpResponseMessage message;
         string content;
         using (var httpClient = _messageHandler == null
-                  ? HttpClientFactory.GetHttpClient("someKey)
-                  : HttpClientFactory.GetHttpClient(_messageHandler))
+                  ? new System.Net.Http.HttpClient()
+                  : new System.Net.Http.HttpClient(_messageHandler))
         {
             message = await httpClient.GetAsync("http://www.something.com/some/website");
             content = await message.Content.ReadAsStringAsync();
@@ -54,8 +57,8 @@ public class MyService : IMyService
         HttpResponseMessage message;
         string content;
         using (var httpClient = _messageHandler == null
-                  ? HttpClientFactory.GetHttpClient("someKey)
-                  : HttpClientFactory.GetHttpClient(_messageHandler))
+                  ? new System.Net.Http.HttpClient()
+                  : new System.Net.Http.HttpClient(_messageHandler))
         {
             // NOTE: notice how this request endpoint is different to the one, above?
             message = await httpClient.GetAsync("http://www.something.com/another/site");
@@ -79,25 +82,31 @@ public class MyService : IMyService
 public async Task GivenSomeValidHttpRequests_GetSomeDataAsync_ReturnsAFoo()
 {
     // Arrange.
-    const string requestUrl1 = "http://www.something.com/some/website";
-    const string responseData1 = "I am not some Html.";
-    
+
     // 1. First fake response.
-    var messageResponse1 = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData1);
+    const string requestUrl1 = ;
+    var responseData1 = FakeHttpMessageHandler.GetStringHttpResponseMessage(expectedContent1);
+    var option1 = new HttpMessageOptions
+                  {
+                      HttpMethod = HttpMethod.Get,
+                      RequestUri = "http://www.something.com/some/website",
+                      HttpResponseMessage = "{ \"Id\":69 }"
+                  };
 
-    // NOTE: notice how this request url is an asterix? This means that this is a catchall
-    //       for any endpoint. If the httpClient isn't attempted the request url above,
-    //       then it will use this response instead.
-    const string requestUrl2 = "*";
-    const string responseData2 = "Html, I am not.";
-    
     // 2. Second fake response.
-    var messageResponse2 = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData2);
-
-    var messageResponses = new Dictionary<string, HttpResponseMessage>
+    const string expectedContent = "{ \"Alias\":"pewpew" }";
+    var responseData2 = FakeHttpMessageHandler.GetStringHttpResponseMessage(expectedContent);
+    var option2 = new HttpMessageOptions
+                  {
+                      HttpMethod = HttpMethod.Get,
+                      //RequestUri = null,   <-- commented out / omitted on purpose.
+                      HttpResponseMessage = responseData2 
+                  };
+    
+    var messageResponses = new List<HttpMessageOptions>
     {
-        {requestUrl1, messageResponse1},
-        {requestUrl2, messageResponse2}
+        option1,
+        option2
     };
 
     // 3. Wire up the Factory to return these fake responses if those urls are attempted.
@@ -111,6 +120,7 @@ public async Task GivenSomeValidHttpRequests_GetSomeDataAsync_ReturnsAFoo()
     
     // Assert.
     result.Id.ShouldBe(69);
+    result.Baa.Alias.ShouldBe("pewpew");
 }
 ```
 
