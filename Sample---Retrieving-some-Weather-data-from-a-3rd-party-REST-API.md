@@ -1,4 +1,4 @@
-## Sample - Retrieving some Weather data from an 3rd party REST API
+## Sample - Retrieving some Weather data from a 3rd party REST API
 
 **What:** retrieve some weather data from a 3rd party REST API
 
