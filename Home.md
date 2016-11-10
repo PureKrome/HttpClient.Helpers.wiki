@@ -3,9 +3,8 @@
 Here are a few code examples which hopefully cover most scenarios.  
 If you still need help, jump into [JabbR](http://jabbr.net) and ask for help. (I'm usually in there).
 
-### Your Two Options
+### Use Constructor Dependency Injection
 - [[Constructor Injection|Constructor Injection]]
-- [[HttpClientFactory|HttpClientFactory]]
 
 ### Common 'Happy Path' usages
 - [[A single endpoint|A single endpoint]]
