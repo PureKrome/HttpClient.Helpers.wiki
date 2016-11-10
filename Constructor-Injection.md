@@ -24,8 +24,8 @@ public class MyService : IMyService
         
         string content;
         using (var httpClient = messageHandler == null 
-            ? new System.Net.HttpClient()
-            : new System.Net.HttpClient(_messageHandler);
+            ? new System.Net.Http.HttpClient()
+            : new System.Net.Http.HttpClient(_messageHandler);
         {
             // Grab all the client
             content = await httpClient.GetContentAsync();
