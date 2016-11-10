@@ -1,5 +1,5 @@
 ## Getting Started
-1. Use Constructor Dependency Injection
+1. **Use Constructor Dependency Injection**
   - [[Constructor Injection]]
 1. **Common 'Happy Path' usages**
   - [[A single endpoint]]
