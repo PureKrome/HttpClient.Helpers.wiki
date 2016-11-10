@@ -1,6 +1,6 @@
 ## Constructor Injection
 
-**What:** inject an instance of a `FakeHttpMessageHandler` into the service/method which the Factory uses to return a special mocked `HttpClient` instance. Also, a Factory + Key method is available when you cannot use constructor injection.
+**What:** inject an instance of a `FakeHttpMessageHandler` into the service/method.
 
 **Why:** Simplify your code and make it more readable and therefore manageable. Enables unit testing of your service.   
 
@@ -24,8 +24,8 @@ public class MyService : IMyService
         
         string content;
         using (var httpClient = messageHandler == null 
-            ? HttpClientFactory.GetHttpClient()
-            : HttpClientFactory.GetHttpClient(_messageHandler);
+            ? new System.Net.HttpClient()
+            : new System.Net.HttpClient(_messageHandler);
         {
             // Grab all the client
             content = await httpClient.GetContentAsync();
@@ -48,20 +48,21 @@ public async Task GivenAValidRequestUrl_GetFooAsync_ReturnsAFoo()
     // Arrange.
     // 1. Fake response.  
     // eg. responseData could be some json.
+    var responnseData = "{ \"Name\":\"Jane\", \"Age\":\"30\" }";
     var messageResponse = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData);  
 
     // 2. Fake handler that says: for this Url, return this (fake) response.  
     var messageHandler = new FakeHttpMessageHandler(requestUrl, messageResponse);
     
     // 3. Manually inject the messageHandler.
-    //    NOTE: This would _really_ be handled via DI/IoC. 
+    //    NOTE: This would _really_ be handled via DI/IoC in your web application...
     var service = new SomeService(messageHandler);
 
     // Act.
     var foo = await service.GetFooAsync();
     
     // Assert.
-    foo.SomeProperty.ShouldBe("something");
+    foo.Name.ShouldBe("Jane");
 }
 
 ```
