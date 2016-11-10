@@ -9,5 +9,4 @@
   - [[Faking an Http response status]]
   - [[Faking a Network Exception]]
 1. **Other interesting stuff**
-  - [[Adding credentials]]
-  - [[Sample - Retrieving some Weather data from an 3rd party REST API]]
+  - [[Sample - Retrieving some Weather data from a 3rd party REST API]]
