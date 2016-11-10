@@ -22,8 +22,8 @@ public class MyService : IMyService
         HttpResponseMessage message;
         string content;
         using (var httpClient = _messageHandler == null
-                 ? HttpClientFactory.GetHttpClient("someKey")
-                 : HttpClientFactory.GetHttpClient(_messageHandler))
+                 ? new System.Net.Http.HttpClient()
+                 : new System.Net.Http.HttpClient(_messageHandler))
         {
             message = await httpClient.GetAsync("http://www.something.com/some/website");
             content = await message.Content.ReadAsStringAsync();
@@ -55,7 +55,7 @@ public async Task GivenAValidHttpRequest_GetSomeDataAsync_ReturnsAFoo()
 
     // Act.
     // NOTE: network traffic will not leave your computer because you've faked the response, above.
-    var exception = Should.Throw<HttpRequestException>(async () => await myService.GetSomeDataAsync());
+    var exception = Should.ThrowAsync<HttpRequestException>(() => myService.GetSomeDataAsync());
     
     // Assert.
     exception.Message.ShouldBe(errorMessage);
