@@ -31,8 +31,8 @@ public class MyService : IMyService
         HttpResponseMessage message;
         string content;
         using (var httpClient = _messageHandler == null
-            ? HttpClientFactory.GetHttpClient("someKey", false)
-            : HttpClientFactory.GetHttpClient(_messageHandler, false)) // <-- Note the `false` property == do NOT dispose.
+            ? new System.Net.Http.HttpClientt()
+            : new System.Net.Http.HttpClient(_messageHandler))
         {
             message = await httpClient.GetAsync("http://www.something.com/some/website");
             content = await message.Content.ReadAsStringAsync();
@@ -52,8 +52,8 @@ public class MyService : IMyService
         HttpResponseMessage message;
         string content;
        using (var httpClient = _messageHandler == null
-            ? HttpClientFactory.GetHttpClient("someKey", false)
-            : HttpClientFactory.GetHttpClient(_messageHandler, false)) // <-- Note the `false` property == do NOT dispose.
+            ? new System.Net.Http.HttpClient()
+            : new System.Net.Http.HttpClient(_messageHandler))
         {
             // NOTE: notice how this request endpoint is different to the one, above?
             message = await httpClient.GetAsync("http://www.something.com/another/site");
@@ -77,22 +77,21 @@ public class MyService : IMyService
 public async Task GivenSomeValidHttpRequests_GetSomeDataAsync_ReturnsAFoo()
 {
     // Arrange.
-    const string requestUrl1 = "http://www.something.com/some/website";
-    const string responseData1 = "I am not some Html.";
-    
+
     // 1. First fake response.
+    const string requestUrl1 = "http://www.something.com/some/website";
+    const string responseData1 = "{ \"Id\":69, \"Name\":\"Jane\" }";
     var messageResponse1 = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData1);
 
-    const string requestUrl2 = "http://www.something.com/another/site";
-    const string responseData2 = "Html, I am not.";
-    
     // 2. Second fake response.
+    const string requestUrl2 = "http://www.something.com/another/site";
+    const string responseData2 = "{ \"FavGame\":"Star Wars", \"FavMovie\":\"Star Wars - all of em\" }";
     var messageResponse2 = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData2);
 
     var messageResponses = new Dictionary<string, HttpResponseMessage>
     {
-        {requestUrl1, messageResponse1},
-        {requestUrl2, messageResponse2}
+        {requestUrl1, messageResponse1}, // First url we hit.
+        {requestUrl2, messageResponse2}  // Second url we hit.
     };
 
     // 3. Wire up the Factory to return these fake responses if those urls are attempted.
@@ -106,5 +105,6 @@ public async Task GivenSomeValidHttpRequests_GetSomeDataAsync_ReturnsAFoo()
     
     // Assert.
     result.Id.ShouldBe(69);
+    result.Baa.FavMovie.ShouldBe("Star Wars - all of em");
 }
 ```
