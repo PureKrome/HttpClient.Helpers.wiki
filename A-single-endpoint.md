@@ -67,7 +67,7 @@ public async Task GivenAValidHttpRequest_GetSomeDataAsync_ReturnsAFoo()
     result.Id.ShouldBe(69);
 }
 
-// Most simplest example, least amount of code or customization.
+// More complex example where we have manually specified the HttpMethod, Request Url and response.
 [Fact]
 public async Task GivenAValidHttpRequestWithSomeCustomization_GetSomeDataAsync_ReturnsAFoo()
 {
@@ -79,7 +79,7 @@ public async Task GivenAValidHttpRequestWithSomeCustomization_GetSomeDataAsync_R
     var option = new HttpMessageOptions
                  {
                      HttpMethod = HttpMethod.Get,
-                     RequestUri = requestUrl ,
+                     RequestUri = requestUrl,
                      HttpResponseMessage = responseData 
                  };
     var messageHandler = new FakeHttpMessageHandler(messageResponse);
