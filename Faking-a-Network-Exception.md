@@ -48,14 +48,14 @@ public async Task GivenAValidHttpRequest_GetSomeDataAsync_ReturnsAFoo()
 {
     // Arrange.
     const string errorMessage = "Oh man - something bad happened.";
-    var exception = new HttpRequestException(errorMessage);
-    var messageHandler = new FakeHttpMessageHandler(exception);
+    var expectedException = new HttpRequestException(errorMessage);
+    var messageHandler = new FakeHttpMessageHandler(expectedException);
     
     var myService = new MyService(messageHandler);
 
     // Act.
     // NOTE: network traffic will not leave your computer because you've faked the response, above.
-    var exception = Should.ThrowAsync<HttpRequestException>(() => myService.GetSomeDataAsync());
+    var exception = await Should.ThrowAsync<HttpRequestException>(async () => await myService.GetSomeDataAsync());
     
     // Assert.
     exception.Message.ShouldBe(errorMessage);
