@@ -16,5 +16,4 @@ If you still need help, jump into [JabbR](http://jabbr.net) and ask for help. (I
 - [[Faking a network exception|Faking a Network Exception]]
 
 ### Other interesting stuff
-- [[Adding credentials|Adding credentials]]
-- [[Sample - Retrieving some Weather data from an 3rd party REST API|Sample - Retrieving some Weather data from an 3rd party REST API]]
+- [[Sample - Retrieving some Weather data from a 3rd party REST API|Sample - Retrieving some Weather data from an 3rd party REST API]]
