@@ -52,7 +52,12 @@ public async Task GivenAValidRequestUrl_GetFooAsync_ReturnsAFoo()
     var messageResponse = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData);  
 
     // 2. Fake handler that says: for this Url, return this (fake) response.  
-    var messageHandler = new FakeHttpMessageHandler(requestUrl, messageResponse);
+    var options = new HttpMessageOptions
+    {
+        HttpResponseMessage = messageResponse,
+        RequestUri = MebourneWeatherApiEndpoint
+    };
+    var messageHandler = new FakeHttpMessageHandler(options);
     
     // 3. Manually inject the messageHandler.
     //    NOTE: This would _really_ be handled via DI/IoC in your web application...
