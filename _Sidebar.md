@@ -2,7 +2,7 @@
 1. **Use Constructor Dependency Injection**
   - [[Constructor Injection]]
 1. **Common 'Happy Path' usages**
-  - [[A single endpoint]]
+  - [[A Single endpoint]]
   - [[Multiple endpoints]]
   - [[Wildcard endpoints]]
 1. **Common 'Sad Panda' usages**
