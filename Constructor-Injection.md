@@ -51,11 +51,10 @@ public async Task GivenAValidRequestUrl_GetFooAsync_ReturnsAFoo()
     var responnseData = "{ \"Name\":\"Jane\", \"Age\":\"30\" }";
     var messageResponse = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData);  
 
-    // 2. Fake handler that says: for this Url, return this (fake) response.  
+    // 2. Fake handler that says: for _any_ url return this (fake) response.  
     var options = new HttpMessageOptions
     {
-        HttpResponseMessage = messageResponse,
-        RequestUri = MebourneWeatherApiEndpoint
+        HttpResponseMessage = messageResponse
     };
     var messageHandler = new FakeHttpMessageHandler(options);
     
