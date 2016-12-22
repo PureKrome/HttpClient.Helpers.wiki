@@ -21,6 +21,9 @@ namespace HttpClient.Helpers.SampleConsoleApplication
         private const string MebourneWeatherApiEndpoint =
             "http://api.openweathermap.org/data/2.5/weather?q=Melbourne,AU&APPID=e73e7e23d05a82823d68fbe5069766aa";
 
+
+        // CONSOLE APP - ENTRY POINT. 
+        // This just calls the real & fake methods, to compare both ways.
         private static void Main(string[] args)
         {
             Console.WriteLine("Starting sample console application.");
@@ -46,6 +49,9 @@ namespace HttpClient.Helpers.SampleConsoleApplication
 
         }
 
+        // The main logic that _can_ call the real endpoint.
+        // If no fake response is provided, then it does a REAL call. Otherwise, just return
+        // the fake response.
         private static async Task<string> GetCurrentWeather(HttpMessageHandler fakeHttpMessageHandler = null)
         {
             var requestUri = new Uri(MebourneWeatherApiEndpoint);
@@ -61,11 +67,17 @@ namespace HttpClient.Helpers.SampleConsoleApplication
             return content;
         }
 
+        // How to create the fake response :)
         private static Task<string> GetFakeWeather()
         {
             // Set up the fake response for the Weather API Endpoint.
             var messageResponse = FakeHttpMessageHandler.GetStringHttpResponseMessage("I am some fake weather result");
-            var messageHandler = new FakeHttpMessageHandler(MebourneWeatherApiEndpoint, messageResponse);
+            var options = new HttpMessageOptions
+            {
+                HttpResponseMessage = messageResponse,
+                RequestUri = MebourneWeatherApiEndpoint
+            };
+            var messageHandler = new FakeHttpMessageHandler(options);
 
             // Now attempt to get the result. Only this time, the fake data will be returned and no network
             // traffic will leave your computer.
