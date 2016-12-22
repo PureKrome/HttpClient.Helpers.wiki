@@ -1,77 +1,14 @@
 ### Multiple endpoints
 
-**What:** faking a multiple request endpoints
+**What:** faking multiple request endpoints
 
-**Why:** unit testing a service that makes multiple requests to multiple endpoints.
+**Why:** unit testing a service that makes requests to multiple endpoints during one execution/run. For example, return the Order information and then the User Information (from two separate API endpoints) and return those two results into a single projection/instance.
 
 **How:** Create a fake response for *each* endpoint the method calls.  
-*NOTE: once an `HttpMessageHandler` is executed/used, it gets disposed. Therefore, we setup the message handler to _not_ dispose of, after being used*
+
+Ok - so here's the main UNIT TEST class. For the full test code, please reference the tests here.
 
 ```C#
-
-public class MyService : IMyService
-{
-    private readonly FakeHttpMessageHandler _messageHandler;
-
-    public MyService(FakeHttpMessageHandler messageHandler = null)
-    {
-        _messageHandler = messageHandler;
-    }
-
-    public async Task<Foo> GetSomeDataAsync()
-    {
-        var foo = await GetSomeFooDataAsync();
-        foo.Baa = await GetSomeBaaDataAsync();
-        
-        return foo;
-    }
-
-    private async Task<Foo> GetSomeFooDataAsync()
-    {
-        HttpResponseMessage message;
-        string content;
-        using (var httpClient = _messageHandler == null
-            ? new System.Net.Http.HttpClientt()
-            : new System.Net.Http.HttpClient(_messageHandler))
-        {
-            message = await httpClient.GetAsync("http://www.something.com/some/website");
-            content = await message.Content.ReadAsStringAsync();
-        }
-        
-        if (message.StatusCode != HttpStatusCode.OK)
-        { 
-            // TODO: handle this ru-roh-error.
-        }
-        
-        // Assumption: content is in a json format.
-        return JsonConvert.DeserializeObject<Foo>(content);
-    }
-    
-    private async Task<Baa> GetSomeBaaDataAsync()
-    {
-        HttpResponseMessage message;
-        string content;
-       using (var httpClient = _messageHandler == null
-            ? new System.Net.Http.HttpClient()
-            : new System.Net.Http.HttpClient(_messageHandler))
-        {
-            // NOTE: notice how this request endpoint is different to the one, above?
-            message = await httpClient.GetAsync("http://www.something.com/another/site");
-            content = await message.Content.ReadAsStringAsync();
-        }
-        
-        if (message.StatusCode != HttpStatusCode.OK)
-        { 
-            // TODO: handle this ru-roh-error.
-        }
-        
-        // Assumption: content is in a json format.
-        return JsonConvert.DeserializeObject<Baa>(content);
-    }
-}
-
-// ... and a unit test ...
-
 
 [Fact]
 public async Task GivenSomeValidHttpRequests_GetSomeDataAsync_ReturnsAFoo()
@@ -79,32 +16,41 @@ public async Task GivenSomeValidHttpRequests_GetSomeDataAsync_ReturnsAFoo()
     // Arrange.
 
     // 1. First fake response.
-    const string requestUrl1 = "http://www.something.com/some/website";
     const string responseData1 = "{ \"Id\":69, \"Name\":\"Jane\" }";
     var messageResponse1 = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData1);
 
     // 2. Second fake response.
-    const string requestUrl2 = "http://www.something.com/another/site";
-    const string responseData2 = "{ \"FavGame\":"Star Wars", \"FavMovie\":\"Star Wars - all of em\" }";
+    const string responseData2 = "{ \"FavGame\":\"Star Wars\", \"FavMovie\":\"Star Wars - all of em\" }";
     var messageResponse2 = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData2);
 
-    var messageResponses = new Dictionary<string, HttpResponseMessage>
+    // Prepare our 'options' with all of the above fake stuff.
+    var options = new[]
     {
-        {requestUrl1, messageResponse1}, // First url we hit.
-        {requestUrl2, messageResponse2}  // Second url we hit.
+        new HttpMessageOptions
+        {
+            RequestUri = MyService.GetFooEndPoint, // Endpoint #1.
+            HttpResponseMessage = messageResponse1 // Fake response for this endpoint #1.
+        },
+        new HttpMessageOptions
+        {
+            RequestUri = MyService.GetBaaEndPoint, // Endpoint #2.
+            HttpResponseMessage = messageResponse2 // Fake response for this endpoint #2.
+        }
     };
 
-    // 3. Wire up the Factory to return these fake responses if those urls are attempted.
-    var messageHandler = new FakeHttpMessageHandler(messageResponses);
+    // 3. Use the fake responses if those urls are attempted.
+    var messageHandler = new FakeHttpMessageHandler(options);
 
     var myService = new MyService(messageHandler);
 
     // Act.
     // NOTE: network traffic will not leave your computer because you've faked the response, above.
-    var result = myService.GetSomeDataAsync();
-    
+    var result = await myService.GetAllDataAsync();
+
     // Assert.
-    result.Id.ShouldBe(69);
-    result.Baa.FavMovie.ShouldBe("Star Wars - all of em");
+    result.Id.ShouldBe(69); // Returned from GetSomeFooDataAsync.
+    result.Baa.FavMovie.ShouldBe("Star Wars - all of em"); // Returned from GetSomeBaaDataAsync.
+    options[0].NumberOfTimesCalled.ShouldBe(1);
+    options[1].NumberOfTimesCalled.ShouldBe(1);
 }
 ```
