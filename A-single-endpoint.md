@@ -54,8 +54,13 @@ public async Task GivenAValidHttpRequest_GetSomeDataAsync_ReturnsAFoo()
     // 1. Fake response.  
     var messageResponse = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData);  
 
-    // 2. Fake handler that says: for this Url, return this (fake) response.  
-    var messageHandler = new FakeHttpMessageHandler(requestUrl, messageResponse);
+    // 2. Fake handler that says: for this Url return this (fake) response.  
+    var options = new HttpMessageOptions
+    {
+        HttpResponseMessage = messageResponse,
+        RequestUri = requestUrl
+    };
+    var messageHandler = new FakeHttpMessageHandler(options);
     
     var myService = new MyService(messageHandler);
 
@@ -76,13 +81,13 @@ public async Task GivenAValidHttpRequestWithSomeCustomization_GetSomeDataAsync_R
     const string responseData = "{ \"Id\":69, \"Name\":\"Jane\" }";
     
     // 1. Fake response.  
-    var option = new HttpMessageOptions
-                 {
-                     HttpMethod = HttpMethod.Get,
-                     RequestUri = requestUrl,
-                     HttpResponseMessage = responseData 
-                 };
-    var messageHandler = new FakeHttpMessageHandler(messageResponse);
+    var options = new HttpMessageOptions
+                  {
+                      HttpMethod = HttpMethod.Get,
+                      RequestUri = requestUrl,
+                      HttpResponseMessage = responseData 
+                  };
+    var messageHandler = new FakeHttpMessageHandler(options);
     
     var myService = new MyService(messageHandler);
 
