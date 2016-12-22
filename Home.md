@@ -3,9 +3,6 @@
 Here are a few code examples which hopefully cover most scenarios.  
 If you still need help, file an issue here and ask for help.
 
-### Use Constructor Dependency Injection
-- [[Constructor Injection|Constructor Injection]]
-
 ### Common 'Happy Path' usages
 - [[A single endpoint|A single endpoint]]
 - [[Multiple endpoints|Multiple endpoints]]
