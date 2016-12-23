@@ -10,7 +10,8 @@
 Ok - so here's a simple example of saying "I don't care what the endpoint is - at least we've hit something.".
 
 ```C#
-public async Task GivenSomeValidHttpRequest_GetSomeFooDataAsync_ReturnsAFoo(string endPoint)
+[Fact]
+public async Task GivenSomeValidHttpRequest_GetSomeFooDataAsync_ReturnsAFoo()
 {
     // Arrange.
 
@@ -21,7 +22,9 @@ public async Task GivenSomeValidHttpRequest_GetSomeFooDataAsync_ReturnsAFoo(stri
     // Prepare our 'options' with all of the above fake stuff.
     var options = new HttpMessageOptions
     {
-        RequestUri = "*", // Don't care what the url we hit, is. -OR- you can just leave this property out (it defaults to `*` anyways).
+        RequestUri = "*", // Don't care what the url we hit, is.
+                          //     - OR -
+                          // you can just leave this property out (it defaults to `*` anyways).
         HttpResponseMessage = messageResponse
     };
 
