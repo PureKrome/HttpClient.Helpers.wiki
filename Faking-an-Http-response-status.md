@@ -6,66 +6,33 @@
 
 **How:** When we create the message handler, we set the HTTP Status we want to return.
 
+**How does this even work???:** The trick was in our _normal_ code where we call our endpoint ... we need to think about what happens when the result is *not* a `200 OK`. In my unit tests, if it's not `200 OK` I just throw an exception. You might want to do something more complex, like log this error, return a full error description and HTTP Status Code, etc.
 
 ```C#
-
-public class MyService : IMyService
-{
-    private readonly FakeHttpMessageHandler _messageHandler;
-
-    public MyService(FakeHttpMessageHandler messageHandler = null)
+    [Fact]
+    public async Task GivenAServerError_GetSomeFooDataAsync_ThrowsAnException()
     {
-        _messageHandler = messageHandler;
-    }
+        // Arrange.
 
-    public async Task<Foo> GetSomeDataAsync()
-    {
-        HttpResponseMessage message;
-        string content;
-        using (var httpClient = _messageHandler == null
-                   ? new System.Net.Http.HttpClient()
-                   : new System.Net.Http.HttpClient(_messageHandler))
+        // Fake response.
+        const string responseData = "Something Blew Up";
+        var messageResponse = FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData,
+                                                                                    HttpStatusCode.InternalServerError);
+
+        // Prepare our 'options' with all of the above fake stuff.
+        var options = new HttpMessageOptions
         {
-            message = await httpClient.GetAsync("http://www.something.com/some/website");
-            content = await message.Content.ReadAsStringAsync();
-        }
-        
-        if (message.StatusCode != HttpStatusCode.OK)
-        { 
-            throw new Exception(string.Format("Drats! HttpStatusCode: {0}", message.StatusCode))
-        }
-        
-        // Assumption: content is in a json format.
-        var foo = JsonConvert.DeserializeObject<Foo>(content);
-        
-        return foo;
+            HttpResponseMessage = messageResponse
+        };
+        var messageHandler = new FakeHttpMessageHandler(options);
+
+        var myService = new MyService(messageHandler);
+
+        // Act.
+        // NOTE: network traffic will not leave your computer because you've faked the response, above.
+        var result = await Should.ThrowAsync<InvalidOperationException>(myService.GetSomeFooDataAsync());
+
+        // Assert.
+        result.Message.ShouldStartWith(responseData);
     }
-}
-
-// ... and a unit test ...
-
-
-[Fact]
-public async Task GivenAValidHttpRequest_GetSomeDataAsync_ReturnsAFoo()
-{
-    // Arrange.
-    const string requestUrl = "http://www.something.com/some/website";  
-    const string responseData = "I am not some Html.";
-    
-    // 1. Fake response.  
-    var messageResponse = 
-        FakeHttpMessageHandler.GetStringHttpResponseMessage(responseData, HttpStatusCode.Unauthorized);  
-
-    // 2. Fake handler that says: for this Url, return this (fake) response.  
-    var messageHandler = new FakeHttpMessageHandler(requestUrl, messageResponse);
-    
-    var myService = new MyService();
-
-    // Act.
-    // NOTE: network traffic will not leave your computer because you've faked the response, above.
-    var exception = Should.ThrowAsync<Exception>(() => myService.GetSomeDataAsync());
-    
-    // Assert.
-    result.Message.ShouldBe("Drats! HttpStatusCode: 401");
-}
 ```
