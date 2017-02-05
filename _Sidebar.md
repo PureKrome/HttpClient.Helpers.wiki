@@ -1,4 +1,5 @@
 ## Getting Started
+1. [[The Basics]]
 1. **Common 'Happy Path' usages**
   - [[A Single endpoint]]
   - [[Multiple endpoints]]
