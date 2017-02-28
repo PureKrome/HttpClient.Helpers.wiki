@@ -8,7 +8,7 @@
 
 Ok - so this is a really simple Unit Test that shows us how to create some fake response, set it in the options, then pass it into our method. Boom - done!
 
-The full code example can be found here.
+The full code example [can be found here](https://github.com/PureKrome/HttpClient.Helpers/blob/master/tests/HttpClient.Helpers.Tests/Wiki%20Examples/SingleEndpointTests.cs#L15).
 
 ```C#
 
