@@ -15,7 +15,7 @@ So that's what this class does -> when `HttpClient` tries to go off to some `Uri
 
 This is the main customizable section which the `HttpClient` will end up using.
 
-- `RequestUri` : Required: End url we are targetting. If not supplied, it will default to `*` which means "any Url / we don't care what Url you are going to hit".
+- `RequestUri` : Required: End Uri we are targetting (e.g. https://api.YouWebsite.com/something/here). If not supplied, it will default to `null` which means "any Uri / we don't care what Uri you are going to hit".
 - `HttpResponseMessage` : Required: Need to know what type of response we will return. (i.e. Status code, content, response headers, etc).
 - `HttpMethod` : Optional: If not provided, then assumed to be *any* method. (i.e. `HTTP GET`, `HTTP POST`, etc)
 - `HttpContent` : Optional: If not provided, then assumed to be *no* content.
