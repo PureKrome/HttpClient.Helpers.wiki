@@ -1,11 +1,11 @@
 ## Getting Started
-1. [[The Basics]]
-1. **Common 'Happy Path' usages**
+- [[The Basics]]
+- **Common 'Happy Path' usages**
   - [[A Single endpoint]]
   - [[Multiple endpoints]]
   - [[Wildcard endpoints]]
-1. **Common 'Sad Panda' usages**
+- **Common 'Sad Panda' usages**
   - [[Faking an Http response status]]
   - [[Faking a Network Exception]]
-1. **Other interesting stuff**
+- **Other interesting stuff**
   - [[Sample - Retrieving some Weather data from a 3rd party REST API]]
