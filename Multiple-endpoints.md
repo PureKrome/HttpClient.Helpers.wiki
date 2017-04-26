@@ -28,12 +28,12 @@ public async Task GivenSomeValidHttpRequests_GetSomeDataAsync_ReturnsAFoo()
     {
         new HttpMessageOptions
         {
-            RequestUri = MyService.GetFooEndPoint, // Endpoint #1.
+            RequestUri = new Uri("https://api.YouWebsite.com/something/here-1"), // Endpoint #1.
             HttpResponseMessage = messageResponse1 // Fake response for this endpoint #1.
         },
         new HttpMessageOptions
         {
-            RequestUri = MyService.GetBaaEndPoint, // Endpoint #2.
+            RequestUri = new Uri("https://api.YouWebsite.com/something/here-2"), // Endpoint #2.
             HttpResponseMessage = messageResponse2 // Fake response for this endpoint #2.
         }
     };
