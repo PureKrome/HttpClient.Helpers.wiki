@@ -24,7 +24,7 @@ public async Task GivenSomeValidHttpRequests_GetSomeDataAsync_ReturnsAFoo()
     // Prepare our 'options' with all of the above fake stuff.
     var options = new HttpMessageOptions
     {
-        RequestUri = MyService.GetFooEndPoint,
+        RequestUri = new Uri("https://api.YouWebsite.com/something/here"),
         HttpResponseMessage = messageResponse
     };
 
