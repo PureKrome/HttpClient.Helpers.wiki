@@ -18,8 +18,8 @@ namespace HttpClient.Helpers.SampleConsoleApplication
 {
     public class Program
     {
-        private const string MebourneWeatherApiEndpoint =
-            "http://api.openweathermap.org/data/2.5/weather?q=Melbourne,AU&APPID=e73e7e23d05a82823d68fbe5069766aa";
+        private static Uri MebourneWeatherApiEndpoint = new Uri(
+            "http://api.openweathermap.org/data/2.5/weather?q=Melbourne,AU&APPID=e73e7e23d05a82823d68fbe5069766aa");
 
 
         // CONSOLE APP - ENTRY POINT. 
@@ -54,14 +54,12 @@ namespace HttpClient.Helpers.SampleConsoleApplication
         // the fake response.
         private static async Task<string> GetCurrentWeather(HttpMessageHandler fakeHttpMessageHandler = null)
         {
-            var requestUri = new Uri(MebourneWeatherApiEndpoint);
-
             string content;
             using (var httpClient = fakeHttpMessageHandler == null
                 ? new System.Net.Http.HttpClient()
                 : new System.Net.Http.HttpClient(fakeHttpMessageHandler))
             {
-                content = await httpClient.GetStringAsync(requestUri);
+                content = await httpClient.GetStringAsync(MebourneWeatherApiEndpoint);
             }
 
             return content;
