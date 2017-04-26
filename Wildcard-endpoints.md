@@ -22,9 +22,8 @@ public async Task GivenSomeValidHttpRequest_GetSomeFooDataAsync_ReturnsAFoo()
     // Prepare our 'options' with all of the above fake stuff.
     var options = new HttpMessageOptions
     {
-        RequestUri = "*", // Don't care what the url we hit, is.
-                          //     - OR -
-                          // you can just leave this property out (it defaults to `*` anyways).
+        RequestUri = null, // Of course, you can just ignore this property because it
+                           // defaults to null anyways.
         HttpResponseMessage = messageResponse
     };
 
